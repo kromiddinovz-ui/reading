@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ReadMaster Pro – Reading platformasi</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b0f19;color:#e2e8f0}
+.w{cursor:pointer;border-bottom:1px dotted #818cf8;border-radius:3px}
+.w:hover{background:rgba(99,102,241,.25)}
+.opt.ok{border-color:#22c55e;background:rgba(34,197,94,.15)}
+.opt.no{border-color:#ef4444;background:rgba(239,68,68,.15)}
+.card{background:#111827;border:1px solid #1e293b;border-radius:1.5rem}
+.st1{background:rgba(250,204,21,.35)}.st2{background:rgba(250,204,21,.22)}.st3{background:rgba(250,204,21,.12)}.st4{background:rgba(250,204,21,.05)}
+</style>
+</head>
+<body class="min-h-screen">
+<header class="sticky top-0 z-40 bg-[#111827] border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+  <div class="flex items-center gap-3">
+    <div onclick="logoTap()" class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center font-black select-none cursor-pointer">R</div>
+    <div><div class="font-extrabold leading-tight">ReadMaster <span class="text-indigo-400">Pro</span></div><div id="hello" class="text-xs text-slate-400">Reading mashqlari</div></div>
+  </div>
+  <div class="flex gap-2"><button onclick="showVocab()" class="text-xs bg-indigo-600 hover:bg-indigo-500 px-3 py-2 rounded-xl">📚 Lug‘atim</button><button onclick="logout()" class="text-xs bg-slate-800 hover:bg-red-500/20 hover:text-red-400 px-3 py-2 rounded-xl border border-slate-700">Chiqish</button></div>
+</header>
+
+<main class="max-w-5xl mx-auto p-4 space-y-5">
+  <!-- LIBRARY -->
+  <section id="lib" class="space-y-5">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="stats"></div>
+    <div class="card p-5 flex flex-col md:flex-row md:items-center gap-3 justify-between">
+      <div><div class="text-xs text-slate-400">Sizning darajangiz</div><div class="text-2xl font-extrabold text-indigo-400" id="lvBig"></div><div class="text-xs text-slate-400" id="lvHint"></div></div>
+      <button onclick="startNext()" class="bg-indigo-600 hover:bg-indigo-500 px-6 py-3 rounded-xl font-bold text-sm">Keyingi matn (darajamga mos) →</button>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <input id="q" oninput="renderLib()" placeholder="Matn nomi bo‘yicha qidirish..." class="flex-1 min-w-[180px] bg-slate-900 border border-slate-700 px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+      <select id="lf" onchange="renderLib()" class="bg-slate-900 border border-slate-700 px-3 py-2.5 rounded-xl text-sm"></select><button onclick="$('imp').classList.toggle('hidden')" class="bg-slate-800 border border-slate-700 px-4 py-2.5 rounded-xl text-sm">➕ Matn qo‘shish</button>
+    </div>
+    <div id="imp" class="hidden card p-5 space-y-3"><div class="font-bold text-sm">O‘z matningizni qo‘shing (LingQ kabi)</div><input id="it" placeholder="Sarlavha" class="w-full bg-slate-900 border border-slate-700 px-3 py-2.5 rounded-xl text-sm"><textarea id="ix" rows="6" placeholder="Inglizcha matnni shu yerga joylang..." class="w-full bg-slate-900 border border-slate-700 px-3 py-2.5 rounded-xl text-sm"></textarea><div class="flex gap-2"><select id="il" class="bg-slate-900 border border-slate-700 px-3 py-2 rounded-xl text-sm"></select><button onclick="addText()" class="bg-indigo-600 px-5 py-2 rounded-xl text-sm font-bold">Saqlash</button></div></div>
+    <div id="grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </section>
+
+  <div id="apw" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"><form onsubmit="chkPw(event)" class="card p-6 w-full max-w-xs space-y-3"><div class="font-bold">🔒 Admin paneli</div><input id="apin" type="password" placeholder="Parol" class="w-full bg-slate-900 border border-slate-700 px-3 py-2.5 rounded-xl text-sm"><div id="apErr" class="text-xs text-red-400"></div><div class="flex gap-2"><button class="flex-1 bg-indigo-600 py-2 rounded-xl text-sm font-bold">Kirish</button><button type="button" onclick="$('apw').classList.add('hidden')" class="bg-slate-800 px-4 py-2 rounded-xl text-sm">Bekor</button></div></form></div>
+  <section id="ad" class="hidden max-w-3xl mx-auto space-y-4">
+    <div class="flex items-center justify-between"><button onclick="toLib()" class="text-xs bg-slate-800 hover:bg-slate-700 text-indigo-400 px-4 py-2 rounded-xl font-bold border border-slate-700">← Kutubxona</button><span class="text-xs text-slate-400">Admin rejimi</span></div>
+    <div class="card p-5 space-y-3"><h2 class="font-extrabold">📖 Lug‘at qo‘shish <span id="avN" class="text-slate-400 text-sm"></span></h2><p class="text-xs text-slate-400">Har qatorda bittadan yozing: <b>so‘z - tarjima</b>. 20–30 tadan birdaniga joylashingiz mumkin. Qo‘shilgan so‘zlar barcha matnlarda ishlaydi.</p><textarea id="avt" rows="8" placeholder="legend - rivoyat&#10;discover - kashf qilmoq&#10;berries - rezavor mevalar" class="w-full bg-slate-900 border border-slate-700 px-3 py-2.5 rounded-xl text-sm"></textarea><div class="flex items-center gap-3"><button onclick="addVocab()" class="bg-indigo-600 hover:bg-indigo-500 px-5 py-2 rounded-xl text-sm font-bold">Qo‘shish</button><span id="avMsg" class="text-xs text-emerald-400"></span></div><input id="avq" oninput="adList()" placeholder="Lug‘atdan qidirish..." class="w-full bg-slate-900 border border-slate-700 px-3 py-2.5 rounded-xl text-sm"><div id="avL" class="space-y-1.5"></div></div>
+    <div class="card p-5 space-y-3"><h2 class="font-extrabold">➕ Matn qo‘shish</h2><input id="att" placeholder="Sarlavha" class="w-full bg-slate-900 border border-slate-700 px-3 py-2.5 rounded-xl text-sm"><select id="atl" class="bg-slate-900 border border-slate-700 px-3 py-2 rounded-xl text-sm"></select><textarea id="atx" rows="8" placeholder="Inglizcha matn (kamida 20 so‘z)" class="w-full bg-slate-900 border border-slate-700 px-3 py-2.5 rounded-xl text-sm"></textarea><textarea id="atv" rows="6" placeholder="Shu matn lug‘ati (ixtiyoriy), har qatorda: so‘z - tarjima" class="w-full bg-slate-900 border border-slate-700 px-3 py-2.5 rounded-xl text-sm"></textarea><div class="flex items-center gap-3"><button onclick="addAdminText()" class="bg-indigo-600 hover:bg-indigo-500 px-5 py-2 rounded-xl text-sm font-bold">Matnni saqlash</button><span id="atMsg" class="text-xs text-emerald-400"></span></div></div>
+  </section>
+
+  <!-- VOCAB -->
+  <section id="vc" class="hidden max-w-3xl mx-auto space-y-4">
+    <div class="flex items-center justify-between"><button onclick="toLib()" class="text-xs bg-slate-800 hover:bg-slate-700 text-indigo-400 px-4 py-2 rounded-xl font-bold border border-slate-700">← Kutubxona</button><button onclick="review()" class="text-xs bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-xl font-bold">🔁 Takrorlash</button></div>
+    <div id="fc" class="hidden card p-8 text-center space-y-4"></div>
+    <div class="card p-5"><h2 class="font-extrabold text-lg">📚 Mening lug‘atim <span id="vcN" class="text-slate-400 text-sm"></span></h2><div id="vcList" class="mt-3 space-y-2"></div></div>
+  </section>
+
+  <!-- READER -->
+  <section id="rd" class="hidden max-w-3xl mx-auto space-y-4">
+    <div class="flex items-center justify-between">
+      <button onclick="toLib()" class="text-xs bg-slate-800 hover:bg-slate-700 text-indigo-400 px-4 py-2 rounded-xl font-bold border border-slate-700">← Kutubxona</button>
+      <div class="flex gap-1">
+        <button onclick="fs(-1)" class="bg-slate-800 px-3 py-1.5 rounded-lg text-xs border border-slate-700">A−</button>
+        <button onclick="fs(1)" class="bg-slate-800 px-3 py-1.5 rounded-lg text-xs border border-slate-700">A+</button>
+      </div>
+    </div>
+    <div class="card p-6 space-y-5">
+      <div class="flex items-center gap-2"><span id="rLv" class="text-[10px] font-extrabold bg-indigo-500/10 text-indigo-400 px-2.5 py-1 rounded-lg border border-indigo-500/20"></span><span id="rInfo" class="text-xs text-slate-400"></span></div>
+      <h2 id="rTitle" class="text-2xl font-extrabold"></h2>
+      <div id="dict" class="hidden bg-indigo-950/60 border border-indigo-500/40 p-3 rounded-2xl flex justify-between items-center gap-3">
+        <p id="dictTxt" class="text-sm"></p>
+        <div class="flex flex-col gap-1.5 items-end"><div id="stBtns" class="flex gap-1"></div><button onclick="dict.classList.add('hidden')" class="text-xs bg-slate-800 px-2.5 py-1 rounded-lg">Yopish</button></div>
+      </div>
+      <div id="rBody" class="leading-relaxed text-base" style="font-size:17px"></div>
+      <p class="text-xs text-slate-500">Tarjima uchun so‘zni bosing. Matnda tarjimasi bo‘lmagan so‘zlar ham bor.</p>
+      <div class="pt-5 border-t border-slate-800 space-y-4">
+        <h3 class="font-bold">🧠 Tushunish testi</h3>
+        <div id="quiz" class="space-y-5"></div>
+        <div id="res" class="hidden"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- LOGIN -->
+<div id="login" class="fixed inset-0 z-50 bg-[#0b0f19]/95 backdrop-blur flex items-center justify-center p-4">
+  <form onsubmit="doLogin(event)" class="card p-8 w-full max-w-md space-y-5">
+    <div class="text-center space-y-2">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center font-black text-3xl">R</div>
+      <h2 class="text-2xl font-extrabold">ReadMaster Pro</h2>
+      <p class="text-xs text-slate-400">Boshlash uchun ismingizni kiriting</p>
+    </div>
+    <input id="uname" required placeholder="Masalan: Azizbek" class="w-full bg-slate-900 border border-slate-700 px-4 py-3 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+    <label class="block text-xs text-slate-400">Boshlang‘ich daraja
+      <select id="ustart" class="mt-1 w-full bg-slate-900 border border-slate-700 px-3 py-2.5 rounded-xl text-sm text-white"></select></label>
+    <button class="w-full bg-indigo-600 hover:bg-indigo-500 py-3 rounded-xl font-bold text-sm">Kirish</button>
+  </form>
+</div>
+
+<script>
+const LV=["A1","A2","B1","B2","C1","C2"];
+const LN=["Beginner","Elementary","Intermediate","Upper-Int","Advanced","Mastery"];
+
+/* ============ MATNLAR BAZASI ============
+ Yangi matn qo‘shish uchun T massiviga shu formatda obyekt qo‘shing:
+ {t:"Sarlavha", l:"B1", x:"Matn...", v:{so‘z:"tarjima"}, q:[["Savol",["A","B","C"],to‘g‘riIndeks]]}
+ Daraja (l) va so‘zlar soni avtomatik hisoblanadi. */
+const T=[
+{t:"My Family",l:"A1",x:"I have a small family. My father is a driver and my mother is a teacher. I have one brother and one sister. My brother is ten years old. My sister is five. We live in a big house with a garden. On Sundays we eat lunch together. My mother cooks plov, and we all love it. I am happy because my family is kind.",
+ v:{family:"oila",driver:"haydovchi",teacher:"o‘qituvchi",garden:"bog‘",lunch:"tushlik",kind:"mehribon",together:"birga"},
+ q:[["What does the father do?",["He is a teacher","He is a driver","He is a cook"],1],["When do they eat lunch together?",["On Sundays","On Mondays","Every night"],0]]},
+{t:"A Day at School",l:"A1",x:"Anna wakes up at seven. She eats breakfast and walks to school with her friend Mia. Her first lesson is math. She likes math, but English is her favorite subject. At noon, she eats lunch in the cafeteria. After school, she plays football for one hour. Then she goes home and does her homework. At nine o’clock, she goes to bed.",
+ v:{breakfast:"nonushta",lesson:"dars",favorite:"sevimli",subject:"fan",cafeteria:"oshxona",homework:"uy vazifasi"},
+ q:[["What is Anna’s favorite subject?",["Math","Football","English"],2],["How long does she play football?",["One hour","Two hours","All day"],0]]},
+{t:"A Trip to Samarkand",l:"A2",x:"Last summer, Dilnoza and her parents visited Samarkand. They traveled by fast train, and the trip took about two hours. In the city, they saw the Registan, a famous square with three beautiful old buildings. The guide told them many interesting stories about the past. In the evening, they ate delicious food in a small restaurant. Dilnoza took many photos. She hopes to go back next year.",
+ v:{visited:"tashrif buyurdi",traveled:"sayohat qildi",square:"maydon",guide:"gid",past:"o‘tmish",delicious:"mazali",hopes:"umid qiladi"},
+ q:[["How did the family travel to Samarkand?",["By car","By plane","By train"],2],["What did they do in the evening?",["Ate in a restaurant","Visited the Registan","Went home"],0]]},
+{t:"Healthy Food",l:"A2",x:"Eating healthy food is important for everyone. Fruits and vegetables give our body vitamins, while bread and rice give us energy. Doctors say that we should drink at least six glasses of water every day. Sweets are not forbidden, but we should not eat too many of them. It is also a good idea to cook at home, because homemade meals usually contain less sugar and salt.",
+ v:{vitamins:"vitaminlar",energy:"energiya",forbidden:"taqiqlangan",homemade:"uyda tayyorlangan",contain:"o‘z ichiga oladi",sugar:"shakar",salt:"tuz"},
+ q:[["What do fruits and vegetables give us?",["Energy","Vitamins","Sugar"],1],["Why is cooking at home a good idea?",["It is faster","It is cheaper","It has less sugar and salt"],2]]},
+{t:"The Power of Habits",l:"B1",x:"Habits are routines of behavior that are repeated regularly. Many people want to change their lives, but they fail because they try to change everything at once. Small changes make a big difference over time. If you improve just one percent each day, you will achieve remarkable results by the end of the year. Consistency is much more important than intensity when learning or building new skills.",
+ v:{habits:"odatlar",routines:"odatiy harakatlar",repeated:"takrorlanadigan",regularly:"muntazam",fail:"muvaffaqiyatsiz bo‘lmoq",improve:"yaxshilamoq",achieve:"erishmoq",remarkable:"ajoyib",consistency:"izchillik",intensity:"shiddat"},
+ q:[["What is more important than intensity?",["Speed","Consistency","Money"],1],["Why do many people fail to change?",["They try to change everything at once","They are lazy","They have no time"],0]]},
+{t:"Why We Need Sleep",l:"B1",x:"Many teenagers believe that sleeping less is a sign of strength, but scientists strongly disagree. During sleep, the brain organizes information it received during the day and moves it into long-term memory. People who sleep fewer than six hours often struggle to concentrate and are more likely to feel anxious. Experts recommend that teenagers sleep between eight and ten hours. To improve sleep quality, it helps to avoid screens before bed and go to bed at the same time every night.",
+ v:{teenagers:"o‘smirlar",scientists:"olimlar",memory:"xotira",struggle:"qiynalmoq",concentrate:"diqqatni jamlamoq",anxious:"xavotirli",experts:"mutaxassislar",recommend:"tavsiya qilmoq"},
+ q:[["What does the brain do during sleep?",["It rests completely","It organizes information","It forgets everything"],1],["How much sleep do experts recommend for teenagers?",["6–7 hours","8–10 hours","11–12 hours"],1]]},
+{t:"The Secrets of Time Management",l:"B2",x:"Time management is not merely about squeezing as many tasks as possible into a single day; rather, it is about prioritization and focus. Successful individuals distinguish between urgent matters and genuinely important long-term goals. By eliminating distractions and practicing deep work, professionals can accomplish significantly more while reducing stress levels.",
+ v:{merely:"shunchaki",squeezing:"tiqishtirish",prioritization:"ustuvorlikni belgilash",distinguish:"farqlamoq",urgent:"shoshilinch",genuinely:"haqiqatan",eliminating:"bartaraf etish",distractions:"chalg‘ituvchilar",significantly:"sezilarli darajada"},
+ q:[["What is time management truly about?",["Doing everything fast","Prioritization and focus","Working without breaks"],1],["What helps professionals reduce stress?",["Eliminating distractions","Taking more tasks","Working longer"],0]]},
+{t:"The Rise of Remote Work",l:"B2",x:"Over the past decade, remote work has shifted from a rare privilege to a mainstream option. Employees appreciate the flexibility and the time saved on commuting, while companies benefit from access to talent around the world. Nevertheless, working from home is not without drawbacks. Many people report feeling isolated, and the boundary between professional and personal life can become blurred. As a result, a growing number of organizations are adopting hybrid models that combine office days with remote ones.",
+ v:{remote:"masofaviy",privilege:"imtiyoz",mainstream:"keng tarqalgan",flexibility:"moslashuvchanlik",commuting:"ish joyiga qatnash",drawbacks:"kamchiliklar",isolated:"yolg‘iz qolgan",blurred:"xiralashgan",hybrid:"aralash"},
+ q:[["What is the main idea of the text?",["Offices will disappear","Remote work is common but has pros and cons","Remote work is always better"],1],["What are hybrid models?",["Only home work","Only office work","Office days combined with remote days"],2]]},
+{t:"The Evolution of Space Exploration",l:"C1",x:"Humanity’s quest to unravel the mysteries of the cosmos has witnessed unprecedented milestones over the past decades. Beyond orbital satellites and lunar landings, contemporary aerospace pioneers are vigorously preparing for manned missions to Mars. Such endeavors demand colossal engineering breakthroughs and resilience against hostile extraterrestrial environments.",
+ v:{quest:"izlanish",unravel:"yechmoq",cosmos:"koinot",unprecedented:"misli ko‘rilmagan",milestones:"muhim bosqichlar",contemporary:"zamonaviy",vigorously:"qizg‘in",endeavors:"urinishlar",colossal:"ulkan",hostile:"noqulay, dushmanona"},
+ q:[["What are aerospace pioneers preparing for?",["Space hotels","Manned missions to Mars","Mining asteroids"],1],["What do such endeavors demand?",["Engineering breakthroughs","Cheap materials","Little resilience"],0]]},
+{t:"The Paradox of Choice",l:"C1",x:"Intuitively, we assume that having more options leads to greater satisfaction. Psychologist Barry Schwartz challenged this notion, arguing that an abundance of choices can in fact be paralyzing. When confronted with dozens of nearly identical products, consumers tend to experience anxiety and are less likely to make a purchase at all. Even after deciding, they often harbor regret, wondering whether a different option would have served them better. Schwartz suggests that deliberately limiting our options can restore both confidence and contentment.",
+ v:{intuitively:"sezgi bilan",abundance:"mo‘llik",paralyzing:"falaj qiluvchi",confronted:"duch kelgan",harbor:"ko‘nglida saqlamoq",regret:"pushaymonlik",deliberately:"ataylab",contentment:"qoniqish"},
+ q:[["What did Schwartz argue?",["More choices always help","Too many choices can cause anxiety","Shopping is harmful"],1],["What does Schwartz suggest?",["Buying more","Limiting our options","Avoiding decisions"],1]]},
+{t:"Linguistic Relativity",l:"C2",x:"The hypothesis that language shapes thought, commonly associated with Sapir and Whorf, has oscillated between fervent endorsement and outright dismissal. Its strong variant, which posits that linguistic categories rigidly determine cognition, has been largely discredited. Nevertheless, a more nuanced formulation endures: the languages we speak may subtly influence how swiftly we discriminate between colors, how we conceptualize time, or which aspects of an event we deem salient. Empirical findings remain contested, and disentangling linguistic effects from cultural ones poses a formidable methodological challenge.",
+ v:{hypothesis:"farazy",oscillated:"tebranib turdi",fervent:"qizg‘in",posits:"taxmin qiladi",cognition:"tafakkur",discredited:"obro‘sizlantirilgan",nuanced:"nozik",salient:"ko‘zga tashlanuvchi",contested:"bahsli",disentangling:"ajratib olish",formidable:"qiyin"},
+ q:[["What is the status of the strong variant?",["Widely accepted","Largely discredited","Newly proven"],1],["What makes research difficult?",["Separating linguistic from cultural effects","Lack of languages","Too few scientists"],0]]},
+{t:"The Ethics of Automation",l:"C2",x:"As algorithms assume ever greater responsibility for decisions once reserved for humans, from approving loans to screening job applicants, the question of accountability grows increasingly urgent. Proponents contend that machines, unburdened by fatigue or personal prejudice, can render more consistent judgments. Critics counter that algorithms inevitably inherit the biases embedded in the data on which they are trained, thereby perpetuating inequities under a veneer of objectivity. Reconciling efficiency with fairness thus demands transparent systems that can be scrutinized and, when necessary, contested.",
+ v:{accountability:"javobgarlik",proponents:"tarafdorlar",contend:"da’vo qilmoq",prejudice:"xolislikka putur yetkazuvchi tasavvur",inherit:"meros qilib olmoq",biases:"tarafkashliklar",perpetuating:"davom ettirish",veneer:"yupqa qoplama",scrutinized:"sinchiklab tekshirilgan"},
+ q:[["What do critics worry about?",["Algorithms are too slow","Algorithms inherit bias from data","Algorithms get tired"],1],["What does reconciling efficiency with fairness demand?",["Transparent, scrutinizable systems","Fewer algorithms","Secret rules"],0]]},
+{t:"My Cat",l:"A1",x:"I have a cat. Her name is Luna. She is white and very small. Luna likes milk and fish. She sleeps on my bed every night. In the morning, she plays with a ball. I love my cat very much.",v:{cat:"mushuk",milk:"sut",fish:"baliq",sleeps:"uxlaydi",ball:"to‘p"},q:[["What color is Luna?",["Black","White","Brown"],1],["Where does Luna sleep?",["On the sofa","In the garden","On the bed"],2]]},
+{t:"Four Seasons in Uzbekistan",l:"A2",x:"Uzbekistan has four seasons. Spring is warm, and many flowers grow in the fields. Summer is very hot, so people swim in rivers and eat watermelon. In autumn, farmers collect cotton, apples, and grapes. Winter is cold, and sometimes it snows in the mountains. Most people say that spring is the most beautiful season.",v:{seasons:"fasllar",fields:"dalalar",watermelon:"tarvuz",farmers:"fermerlar",collect:"yig‘moq",grapes:"uzum",mountains:"tog‘lar"},q:[["What do people do in summer?",["Swim in rivers and eat watermelon","Collect cotton","Ski in the mountains"],0],["Which season do most people think is the most beautiful?",["Summer","Winter","Spring"],2]]},
+{t:"Why Recycling Matters",l:"B1",x:"Every year, people around the world produce more than two billion tons of waste. Much of it ends up in landfills, where plastic can remain for hundreds of years. Recycling reduces the amount of rubbish and saves valuable resources such as water and energy. For example, recycling one aluminum can saves enough energy to run a television for three hours. Although it requires some effort, sorting waste at home is a simple way to protect the environment.",v:{waste:"chiqindi",landfills:"chiqindixonalar",reduces:"kamaytiradi",resources:"resurslar",aluminum:"alyuminiy",sorting:"saralash",environment:"atrof-muhit"},q:[["Where does much of the waste end up?",["In oceans","In landfills","In factories"],1],["What is a simple way to protect the environment?",["Sorting waste at home","Buying more plastic","Burning rubbish"],0]]},
+{t:"Learning Languages in Adulthood",l:"B2",x:"It is a common belief that children learn languages more easily than adults, yet research paints a more complex picture. Adults generally possess stronger analytical skills and can grasp grammatical rules quickly, which allows them to progress rapidly in the early stages. Children, on the other hand, tend to acquire a more native-like accent. What truly determines success is not age but motivation and regular exposure to the language. Therefore, adults who practice consistently can achieve impressive fluency.",v:{possess:"ega bo‘lmoq",analytical:"tahliliy",grasp:"tushunib olmoq",acquire:"o‘zlashtirmoq",exposure:"muhitda bo‘lish",fluency:"ravonlik",consistently:"izchil"},q:[["What truly determines success in language learning?",["Age","Motivation and regular exposure","Talent"],1],["What advantage do adults have?",["Stronger analytical skills","Better accents","More free time"],0]]},
+{t:"The Allure of Minimalism",l:"C1",x:"In an era of relentless consumption, minimalism has emerged as a deliberate counterculture. Its adherents contend that possessions often burden rather than liberate, cluttering both our homes and our minds. By discarding the superfluous, they claim to reclaim time, money, and attention for what genuinely matters. Skeptics, however, argue that the movement itself has become commodified, with expensive, sparsely furnished aesthetics marketed as lifestyle products. The irony, they suggest, is that simplicity now carries a hefty price tag.",v:{relentless:"tinimsiz",adherents:"tarafdorlar",liberate:"ozod qilmoq",cluttering:"to‘ldirib tashlamoq",superfluous:"ortiqcha",skeptics:"shubhalanuvchilar",commodified:"tijoratlashtirilgan",hefty:"katta"},q:[["What do minimalism’s adherents believe?",["Possessions can be a burden","Wealth brings happiness","Homes should be larger"],0],["What irony do skeptics point out?",["Minimalism is cheap","Simplicity has become expensive","Few people follow it"],1]]},
+{t:"The Ephemeral Nature of Fame",l:"C2",x:"Celebrity, once the preserve of a select few whose talents were validated by established institutions, has been radically democratized by digital platforms. Anyone with a modicum of charisma and an algorithmic stroke of luck can amass a vast following overnight. Yet this accessibility is double-edged: renown acquired so swiftly tends to evaporate with equal alacrity, leaving its erstwhile beneficiaries bereft of both audience and identity. The phenomenon invites a sobering reflection on whether visibility, divorced from substantive achievement, can sustain any lasting significance.",v:{preserve:"imtiyozli soha",validated:"tasdiqlangan",modicum:"ozgina",amass:"to‘plamoq",renown:"shuhrat",alacrity:"shoshilinchlik",erstwhile:"sobiq",bereft:"mahrum",divorced:"ajratilgan",sobering:"hushyorlantiruvchi"},q:[["What has digital media done to fame?",["Made it rarer","Democratized it","Abolished it"],1],["What happens to fame acquired quickly?",["It lasts forever","It fades just as quickly","It becomes institutional"],1]]}
+];
+function idx(){T.forEach((a,i)=>{a.id=i;a.n=a.x.trim().split(/\s+/).length;a.min=Math.max(1,Math.round(a.n/150))})}
+
+/* ============ HOLAT ============ */
+const $=id=>document.getElementById(id);
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let S=ld('rmp',null); // {name,lv,streak,pts,done:{id:score}, best, ...}
+let cur=null,ans=[],fsz=17;
+
+function init(){
+  if(!window._i){window._i=1;ld('rmu',[]).forEach(a=>T.push(a));idx();$('atl').innerHTML=LV.map(l=>`<option>${l}</option>`).join('');$('il').innerHTML=LV.map(l=>`<option>${l}</option>`).join('')}
+  if(S)S.words=S.words||{};
+  $('lf').innerHTML='<option value="ALL">Barcha darajalar</option>'+LV.map((l,i)=>`<option value="${l}">${l} (${LN[i]})</option>`).join('');
+  $('ustart').innerHTML=LV.map((l,i)=>`<option value="${i}">${l} – ${LN[i]}</option>`).join('');
+  if(!S){$('login').style.display='flex';return}
+  $('login').style.display='none';
+  $('hello').textContent='Xush kelibsiz, '+S.name+'!';
+  renderStats();renderLib();
+}
+function doLogin(e){
+  e.preventDefault();
+  const n=$('uname').value.trim();if(!n)return;
+  S={name:n,lv:+$('ustart').value,pass:0,pts:0,done:{},days:1};
+  sv('rmp',S);init();
+}
+function logout(){try{localStorage.removeItem('rmp')}catch(e){};S=null;toLib();init()}
+
+function renderStats(){
+  const d=Object.keys(S.done).length;
+  const items=[["📖","O‘qilgan matnlar",d+" / "+T.length],["⭐","Ball",S.pts],["🎯","Daraja",LV[S.lv]],["🔥","Ketma-ket 80%+",S.pass+" / 2"]];
+  $('stats').innerHTML=items.map(i=>`<div class="card p-4"><div class="text-xl">${i[0]}</div><div class="text-xs text-slate-400">${i[1]}</div><div class="text-lg font-extrabold">${i[2]}</div></div>`).join('');
+  $('lvBig').textContent=LV[S.lv]+' – '+LN[S.lv];
+  $('lvHint').textContent=S.lv<5?'Daraja oshishi uchun ketma-ket 2 ta matnda 80%+ natija oling.':'Siz eng yuqori darajadasiz!';
+}
+
+function renderLib(){
+  const s=$('q').value.toLowerCase(),f=$('lf').value;
+  const list=T.filter(a=>(f==='ALL'||a.l===f)&&a.t.toLowerCase().includes(s));
+  $('grid').innerHTML=list.length?list.map(a=>{
+    const sc=S.done[a.id];
+    return `<div onclick="openText(${a.id})" class="card p-5 cursor-pointer hover:border-indigo-500/60 transition flex flex-col justify-between gap-4">
+      <div class="space-y-2"><div class="flex justify-between items-center"><span class="text-[10px] font-extrabold bg-indigo-500/10 text-indigo-400 px-2.5 py-1 rounded-lg border border-indigo-500/20">${a.l}</span><span class="text-xs text-slate-400">${a.n} so‘z · ~${a.min} daq</span></div>
+      <h3 class="font-bold">${a.t}</h3></div>
+      <div class="text-xs font-bold ${sc!==undefined?'text-emerald-400':'text-indigo-400'}">${sc!==undefined?'✓ Bajarilgan: '+sc+'%':'O‘qishni boshlash →'}</div></div>`}).join('')
+    :'<p class="text-slate-400 text-sm">Hech narsa topilmadi.</p>';
+}
+
+function startNext(){
+  const pool=T.filter(a=>a.l===LV[S.lv]);
+  const fresh=pool.filter(a=>S.done[a.id]===undefined);
+  const pick=(fresh.length?fresh:pool)[Math.floor(Math.random()*(fresh.length||pool.length))];
+  if(pick)openText(pick.id);else alert("Bu darajada matn yo‘q.");
+}
+
+function openText(id){
+  cur=T[id];ans=[];cur.Q=cur.q.concat(gen(cur));
+  $('lib').classList.add('hidden');$('rd').classList.remove('hidden');
+  $('rLv').textContent=cur.l;$('rInfo').textContent=cur.n+' so‘z · ~'+cur.min+' daqiqa';$('rTitle').textContent=cur.t;
+  $('rBody').innerHTML=cur.x.split(/(\s+)/).map(p=>/^\s+$/.test(p)?p:`<span class="w">${p}</span>`).join('');
+  $('rBody').style.fontSize=fsz+'px';hl();
+  $('dict').classList.add('hidden');$('res').classList.add('hidden');$('res').innerHTML='';
+  $('quiz').innerHTML=cur.Q.map((q,qi)=>`<div><p class="text-sm font-bold mb-2">${qi+1}. ${q[0]}</p><div class="flex flex-col gap-2">`+
+    q[1].map((o,oi)=>`<button data-q="${qi}" data-o="${oi}" class="opt text-left bg-slate-900 border border-slate-700 hover:border-indigo-500 p-3 rounded-xl text-sm transition">${o}</button>`).join('')+`</div></div>`).join('');
+  window.scrollTo(0,0);
+}
+function toLib(){$('ad').classList.add('hidden');$('vc').classList.add('hidden');$('rd').classList.add('hidden');$('lib').classList.remove('hidden');if(S){renderStats();renderLib()}}
+function fs(d){fsz=Math.min(26,Math.max(13,fsz+d*2));$('rBody').style.fontSize=fsz+'px'}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let CA=ld('rmc',{}),cw=null,fq=[],fi=0;
+const wk=t=>t.toLowerCase().replace(/[^a-z]/g,'');
+function hl(){document.querySelectorAll('#rBody .w').forEach(sp=>{const s=(S.words[wk(sp.textContent)]||{}).st||0;sp.className='w'+(s&&s<5?' st'+s:'')})}
+function sentOf(w){return ((cur.x.match(/[^.!?]+[.!?]/g)||[cur.x]).find(s=>new RegExp('\\b'+w+'\\b','i').test(s))||cur.x).trim()}
+async function aiTr(w){try{const sm=window.claude&&await claude.use('sample');if(!sm)return null;const r=await sm('Translate the English word "'+w+'" into Uzbek (Latin script) as used in this sentence: "'+sentOf(w)+'". Reply ONLY with the Uzbek translation, max 4 words, nothing else.',{modelTier:'quick'});return r.text.trim().replace(/^["“]|["”.]$/g,'')}catch(e){return null}}
+async function wordClick(el){
+  const w=wk(el.textContent);if(!w)return;cw=w;
+  $('dict').classList.remove('hidden');
+  let tr=(S.words[w]||{}).tr||(lookup(w)||[])[1]||CA[w];
+  const show=t=>{if(cw!==w)return;$('dictTxt').innerHTML='<b>'+esc(w.toUpperCase())+'</b> — '+(t?esc(t):'<span class="text-slate-400">tarjima topilmadi</span>');stB()};
+  if(!tr){$('dictTxt').innerHTML='<b>'+esc(w.toUpperCase())+'</b> — <span class="text-slate-400">tarjima qilinmoqda…</span>';$('stBtns').innerHTML='';tr=await aiTr(w);if(tr){CA[w]=tr;sv('rmc',CA)}}
+  if(tr&&!S.words[w]){S.words[w]={tr,st:1};sv('rmp',S);hl()}
+  show(tr);
+}
+function stB(){const s=(S.words[cw]||{}).st;$('stBtns').innerHTML=S.words[cw]?[1,2,3,4,5].map(n=>`<button onclick="setSt(${n})" class="px-2 py-1 rounded-lg text-xs border ${s===n?'bg-indigo-600 border-indigo-400':'bg-slate-800 border-slate-700'}">${n===5?'✓':n}</button>`).join(''):''}
+function setSt(n){if(!S.words[cw])return;S.words[cw].st=n;sv('rmp',S);hl();stB()}
+function showVocab(){$('lib').classList.add('hidden');$('rd').classList.add('hidden');$('vc').classList.remove('hidden');$('fc').classList.add('hidden');vl()}
+function vl(){const ks=Object.keys(S.words).sort();$('vcN').textContent='('+ks.length+')';
+  $('vcList').innerHTML=ks.length?ks.map(k=>{const o=S.words[k];return `<div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm"><div><b>${esc(k)}</b> — ${esc(o.tr)}</div><div class="flex items-center gap-2"><span class="text-xs text-slate-400">${o.st===5?'biladi':'daraja '+o.st}</span><button onclick="delW('${k}')" class="text-slate-500 hover:text-red-400">✕</button></div></div>`}).join(''):'<p class="text-sm text-slate-400">Hozircha bo‘sh. Matnda so‘zni bossangiz, u shu yerga saqlanadi.</p>'}
+function delW(k){delete S.words[k];sv('rmp',S);vl()}
+function review(){fq=Object.keys(S.words).filter(k=>S.words[k].st<5).sort((a,b)=>S.words[a].st-S.words[b].st).slice(0,20);fi=0;if(!fq.length){alert('Takrorlash uchun so‘z yo‘q.');return}$('fc').classList.remove('hidden');fcShow()}
+function fcShow(){if(fi>=fq.length){$('fc').innerHTML='<div class="text-xl font-bold">🎉 Takrorlash tugadi!</div>';vl();return}
+  const k=fq[fi];$('fc').innerHTML=`<div class="text-xs text-slate-400">${fi+1}/${fq.length}</div><div class="text-3xl font-extrabold">${esc(k)}</div><div id="fcb" class="min-h-[2rem] text-lg text-indigo-300"></div><div class="flex gap-2 justify-center flex-wrap"><button onclick="$('fcb').textContent=S.words['${k}'].tr" class="bg-slate-800 px-4 py-2 rounded-xl text-sm border border-slate-700">Ko‘rsatish</button><button onclick="fcA('${k}',0)" class="bg-red-500/20 text-red-300 px-4 py-2 rounded-xl text-sm">Bilmadim</button><button onclick="fcA('${k}',1)" class="bg-emerald-500/20 text-emerald-300 px-4 py-2 rounded-xl text-sm">Bildim</button></div>`}
+function fcA(k,ok){const o=S.words[k];o.st=ok?Math.min(5,o.st+1):1;if(ok)S.pts+=2;sv('rmp',S);fi++;fcShow()}
+function addText(){const t=esc($('it').value.trim()),x=esc($('ix').value.trim());if(!t||x.split(/\s+/).length<20){alert('Sarlavha va kamida 20 so‘zli matn kiriting.');return}
+  const a={t,l:$('il').value,x,v:{},q:[],c:1};const u=ld('rmu',[]);u.push(a);sv('rmu',u);T.push(a);idx();$('it').value=$('ix').value='';$('imp').classList.add('hidden');renderLib()}
+function sh(a){return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])}
+let G=ld('rmg',{}),adm=false,taps=0,tapT=0;
+function vo(a){const s=new Set(a.x.toLowerCase().match(/[a-z]+/g)||[]),o={...a.v};Object.keys(G).forEach(k=>{if(s.has(k)&&!(k in o))o[k]=G[k]});return o}
+function logoTap(){const n=Date.now();taps=n-tapT<1500?taps+1:1;tapT=n;if(taps>=5){taps=0;if(adm)openAdmin();else{$('apErr').textContent='';$('apw').classList.remove('hidden');$('apin').value='';$('apin').focus()}}}
+function chkPw(e){e.preventDefault();if($('apin').value==='12345'){adm=true;$('apw').classList.add('hidden');openAdmin()}else $('apErr').textContent='Parol noto‘g‘ri'}
+function openAdmin(){['lib','rd','vc'].forEach(i=>$(i).classList.add('hidden'));$('ad').classList.remove('hidden');adList()}
+function parseV(t){const o={};let n=0;t.split(/\n/).forEach(l=>{const m=l.match(/^\s*([A-Za-z’']+)\s*[-–—=:;,\t]+\s*(.+?)\s*$/);if(m){const k=m[1].toLowerCase().replace(/[^a-z]/g,'');if(k){o[k]=m[2];n++}}});return[o,n]}
+function addVocab(){const[o,n]=parseV($('avt').value);if(!n){$('avMsg').textContent='Format: so‘z - tarjima (har qatorda bittadan)';return}Object.assign(G,o);sv('rmg',G);$('avt').value='';$('avMsg').textContent='✓ '+n+' ta so‘z qo‘shildi';adList()}
+function adList(){const q=$('avq').value.toLowerCase(),all=Object.keys(G),ks=all.sort().filter(k=>k.includes(q));$('avN').textContent='('+all.length+')';$('avL').innerHTML=ks.slice(0,60).map(k=>`<div class="flex justify-between bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-sm"><span><b>${esc(k)}</b> — ${esc(G[k])}</span><button onclick="adDel('${k}')" class="text-slate-500 hover:text-red-400">✕</button></div>`).join('')+(ks.length>60?`<p class="text-xs text-slate-500">…va yana ${ks.length-60} ta (qidiruvdan foydalaning)</p>`:'')}
+function adDel(k){delete G[k];sv('rmg',G);adList()}
+function addAdminText(){const t=esc($('att').value.trim()),x=esc($('atx').value.trim());if(!t||x.split(/\s+/).length<20){$('atMsg').textContent='Sarlavha va kamida 20 so‘zli matn kerak';return}
+  const[o]=parseV($('atv').value);Object.assign(G,o);sv('rmg',G);
+  const a={t,l:$('atl').value,x,v:o,q:[],c:1};const u=ld('rmu',[]);u.push(a);sv('rmu',u);T.push(a);idx();
+  ['att','atx','atv'].forEach(i=>$(i).value='');$('atMsg').textContent='✓ Matn qo‘shildi ('+a.n+' so‘z)'}
+function gen(a){
+  const V=vo(a),ks=Object.keys(V),all=[...new Set(Object.values(G).concat(T.flatMap(t=>Object.values(t.v))))],out=[];
+  sh(ks).slice(0,3).forEach(k=>{const w=V[k],o=sh([w,...sh(all.filter(x=>x!==w)).slice(0,2)]);out.push(['“'+k+'” so‘zi o‘zbekchada nima degani?',o,o.indexOf(w)])});
+  const ss=a.x.match(/[^.!?]+[.!?]/g)||[],ws=[...new Set(a.x.toLowerCase().match(/[a-z]{6,}/g)||[])],pool=ks.length>=4?ks:ws;
+  sh(pool).slice(0,3).forEach(k=>{const re=new RegExp('\\b'+k+'\\b','i'),s=ss.find(s=>re.test(s));if(!s)return;const o=sh([k,...sh(pool.filter(x=>x!==k)).slice(0,2)]);out.push(['Bo‘sh joyni to‘ldiring: '+s.trim().replace(re,'_____'),o,o.indexOf(k)])});
+  return out}
+
+function lookup(raw){
+  const w=raw.toLowerCase().replace(/[^a-z]/g,'');if(!w)return null;
+  const v=vo(cur),c=[w,w.replace(/(ing|ed|es|s|ly)$/,''),w.replace(/ies$/,'y'),w.replace(/d$/,'')];
+  for(const k of c)if(v[k])return [w,v[k]];
+  return [w,null];
+}
+$('rBody').addEventListener('click',e=>{if(e.target.classList.contains('w')){wordClick(e.target);return}
+  if(!e.target.classList.contains('w'))return;
+  const r=lookup(e.target.textContent);if(!r)return;
+  $('dict').classList.remove('hidden');
+  $('dictTxt').innerHTML=`<b>${r[0].toUpperCase()}</b> — `+(r[1]||'<span class="text-slate-400">lug‘atda yo‘q (bu matn uchun)</span>');
+});
+$('quiz').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b)return;
+  const qi=+b.dataset.q,oi=+b.dataset.o;
+  if(ans[qi]!==undefined)return;
+  ans[qi]=oi;
+  const ok=cur.Q[qi][2];
+  document.querySelectorAll(`.opt[data-q="${qi}"]`).forEach((x,i)=>{x.disabled=true;if(i===ok)x.classList.add('ok');else if(i===oi)x.classList.add('no')});
+  if(ans.filter(x=>x!==undefined).length===cur.Q.length)finish();
+});
+
+function finish(){
+  const right=cur.Q.filter((q,i)=>ans[i]===q[2]).length;
+  const pct=Math.round(right/cur.Q.length*100);
+  const first=S.done[cur.id]===undefined;
+  const lvIdx=LV.indexOf(cur.l);
+  S.done[cur.id]=Math.max(pct,S.done[cur.id]||0);
+  let msg='';
+  if(first){
+    S.pts+=right*10*(lvIdx+1);
+    if(cur.l===LV[S.lv]){
+      if(pct>=80){S.pass++;
+        if(S.pass>=2&&S.lv<5){S.lv++;S.pass=0;msg='🚀 Tabriklaymiz! Yangi daraja: '+LV[S.lv]}
+        else msg='Ajoyib! Yana bitta 80%+ natija — daraja oshadi.'}
+      else if(pct<30&&S.lv>0){S.lv--;S.pass=0;msg='Daraja '+LV[S.lv]+' ga tushirildi. Qiyinlik kamaydi, tashvish yo‘q!'}
+      else {S.pass=0;msg='Yaxshi harakat! Davom eting.'}
+    }else msg='Bu matn sizning darajangizdan boshqa, ball qo‘shildi.';
+  }else msg='Takroriy mashq — ball qo‘shilmaydi.';
+  sv('rmp',S);
+  $('res').classList.remove('hidden');
+  $('res').innerHTML=`<div class="rounded-2xl border border-indigo-500/40 bg-indigo-950/40 p-5 space-y-3">
+    <div class="text-lg font-extrabold">${pct>=50?'🎉':'💪'} Natija: ${right}/${cur.Q.length} (${pct}%)</div>
+    <p class="text-sm text-slate-300">${msg}</p>
+    <div class="flex gap-2 flex-wrap"><button onclick="startNext()" class="bg-indigo-600 hover:bg-indigo-500 px-5 py-2.5 rounded-xl text-sm font-bold">Keyingi matn →</button><button onclick="toLib()" class="bg-slate-800 px-5 py-2.5 rounded-xl text-sm border border-slate-700">Kutubxona</button></div></div>`;
+  $('res').scrollIntoView({behavior:'smooth',block:'center'});
+}
+init();
+</script>
+</body>
+</html>
